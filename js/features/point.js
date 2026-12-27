@@ -7,7 +7,10 @@ const DEEP = { SP21: 1, GB22: 1, GB23: 1, HT1: 1 };
 const LV = ['보통', '조심', '위험 높음'];
 // 맨 위 한 줄 경고(누르면 자세한 주의로 내려간다)와 자세한 주의 카드
 const headline = p => `<button class="cban v${p.lv}" data-act="care">${I('warn')}<span><b>${LV[p.lv]}</b>${esc(p.w || p.care.a.filter(x => x[2] !== '힘줄').map(x => x[1]).join(', ') || p.care.a[0][1])}</span>${I('down')}</button>`;
-const care = (app, p) => { const k = p.care, cs = app.data.cs, li = L => `<ul>${L.map(i => `<li>${esc(cs[i])}</li>`).join('')}</ul>`; return `<section class="care v${p.lv}" id="care"><h3>${I('warn')}주의할 점<em>${LV[p.lv]}</em></h3><p class="ct">${esc(k.t)}</p><h4>다치기 쉬운 곳</h4><div class="cw">${k.a.map(([g, n, c]) => `<span class="cx" data-k="${c}"><b>${esc(g)}</b>${esc(n)}</span>`).join('')}</div>${k.h.length ? `<h4>놓을 때 지킬 것</h4>${li(k.h)}` : ''}${k.s.length ? `<div class="stop"><h4>이러면 멈추고</h4>${li(k.s)}</div>` : ''}${k.x ? `<h4>뜸·사혈·부항</h4><p>${esc(k.x)}</p>` : ''}<button class="btn" data-act="page" data-p="safe">모든 분에게 먼저 확인할 것</button></section>`; };
+const care = (app, p) => { const k = p.care, cs = app.data.cs, li = L => `<ul>${L.map(i => `<li>${esc(cs[i])}</li>`).join('')}</ul>`; return `<section class="care v${p.lv}" id="care"><h3>${I('warn')}주의할 점<em>${LV[p.lv]}</em></h3><p class="ct">${esc(k.t)}</p><h4>다치기 쉬운 곳</h4><div class="cw">${k.a.map(([g, n, c]) => `<span class="cx" data-k="${c}"><b>${esc(g)}</b>${esc(n)}</span>`).join('')}</div>${k.h.length ? `<h4>놓을 때 지킬 것</h4>${li(k.h)}` : ''}${k.s.length ? `<div class="stop"><h4>이러면 멈추고</h4>${li(k.s)}</div>` : ''}<button class="btn" data-act="page" data-p="safe">모든 분에게 먼저 확인할 것</button></section>`; };
+// 부항·뜸·사혈을 해도 되는지(자료/부항뜸사혈.txt). wp 1 = 임신부에게 셋 다 안 함, 2 = 뜸만 예외
+const WG = ['할 수 있음', '조심', '안 함'];
+const ways = (app, p) => { const x = /^(직접구|뜸 금지|뜸도 금지|사혈은)/.test(p.care.x) ? '' : p.care.x; return `<section class="ways" id="ways"><h3>부항·뜸·사혈</h3>${['부항', '뜸', '사혈'].map((n, i) => { const [g, t] = p.way[i]; return `<div class="way g${g}"><b>${n}</b><em>${WG[g]}</em><p>${esc(app.data.cs[t])}</p></div>`; }).join('')}${p.wp ? `<p class="wn"><b>임신부에게는 ${p.wp === 2 ? '부항과 사혈을 하지 않아요. 뜸은 산부인과에서 확인받은 뒤에만 해요.' : '셋 다 하지 않아요.'}</b></p>` : ''}${x ? `<p class="wn">${esc(x)}</p>` : ''}<p class="wn sub">피를 묽게 하는 약을 먹거나 피가 잘 안 멎는 분에게는 사혈하지 않아요. 상처·염증 위에는 셋 다 하지 않아요.</p></section>`; };
 export const kinds = { bo: '보', sa: '사', on: '평' };
 export default {
   sheets: {
@@ -19,6 +22,7 @@ export default {
       ${headline(p)}
       <div class="row"><button class="btn ${app.has(c) ? '' : 'pri'}" data-act="pick" data-c="${c}">${app.has(c) ? '담음 · 빼기' : I('plus') + '담기'}</button>${p.R.length ? '<button class="btn" data-act="flip" data-c="' + c + '">반대쪽 보기</button>' : ''}</div>
       <dl><div><dt>위치</dt><dd>${esc(p.loc)}</dd></div><div><dt>찾는 법</dt><dd>${esc(p.how)}</dd></div><div><dt>침법</dt><dd>${esc(p.dep)}</dd></div><div><dt>주치</dt><dd>${p.ind.map(esc).join(', ')}</dd></div></dl>
+      ${ways(app, p)}
       ${care(app, p)}<dl>
       ${p.t.length ? `<div><dt>특정혈</dt><dd class="tags" style="margin-top:.35rem">${p.t.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</dd></div>` : ''}
       ${p.near.length ? `<div><dt>바늘 길 둘레 구조 · 누르면 몸에서 보여요</dt><dd class="tags" style="margin-top:.35rem">${p.near.map(n => { const [l, nm] = app.data.names[n], k = layerOf(nm, l); return `<button class="tag dot" style="--c:${LN[k]}" data-act="near" data-l="${k}" data-n="${esc(nm)}">${esc(nm)}</button>`; }).join('')}</dd></div>` : ''}

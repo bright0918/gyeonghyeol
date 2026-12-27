@@ -263,7 +263,7 @@ export class Body {
     }
     if (this.showRuler && !this.quiz) this.rulerL.forEach((r, i) => { const p = this.scr(r.v); if (p.z < 1) put('r' + i, p.x, p.y, r.t, 'lb ru', ''); });
     while (this.pool.length < out.length) { const e = document.createElement('div'); this.labels.append(e); this.pool.push(e); }
-    this.pool.forEach((e, i) => { const o = out[i]; if (!o) { if (e.style.display !== 'none') e.style.display = 'none'; return; } if (e.textContent !== o[3]) e.textContent = o[3]; if (e.className !== o[4]) e.className = o[4]; if (e.dataset.c !== o[5]) { e.dataset.c = o[5]; e.style.setProperty('--c', o[5]); if (!o[5]) e.style.removeProperty('--c'); } e.style.display = ''; e.style.transform = `translate(${o[1].toFixed(1)}px,${o[2].toFixed(1)}px)`; });
+    this.pool.forEach((e, i) => { const o = out[i]; if (!o) { if (e.style.display !== 'none') e.style.display = 'none'; return; } if (e.textContent !== o[3]) e.textContent = o[3]; if (e.className !== o[4]) e.className = o[4]; if (e.dataset.c !== o[5]) { e.dataset.c = o[5]; e.style.setProperty('--c', o[5]); if (!o[5]) e.style.removeProperty('--c'); } e._q = o[0][0] === 'p' ? this.pts[+o[0].slice(1)] : null; e.style.display = ''; e.style.transform = `translate(${o[1].toFixed(1)}px,${o[2].toFixed(1)}px)`; });
   }
 
   // ---------- 누르기 ----------
@@ -274,6 +274,9 @@ export class Body {
       if (!d || !e.isPrimary || multi || e.timeStamp - d.t > 600 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 9) return; const b = el.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
       rc.setFromCamera(new T.Vector2(x / this.w * 2 - 1, 1 - y / this.h * 2), this.cam);
       if (this.quiz?.tap) { const h = rc.intersectObject(this.skin)[0]; if (h) this.quiz.tap(h.point); return; }
+      // 이름표를 눌러도 그 혈이 골라진다. 이름표는 손짓을 막지 않게 두고(몸 돌리기) 여기서 자리만 견준다
+      let tag = null, td = 1e9; for (const l of this.pool) { if (!l._q || l.style.display === 'none') continue; const r = l.getBoundingClientRect(); if (e.clientX < r.left - 4 || e.clientX > r.right + 4 || e.clientY < r.top - 6 || e.clientY > r.bottom + 6) continue; const k = Math.abs(e.clientY - (r.top + r.bottom) / 2); if (k < td) { td = k; tag = l._q; } }
+      if (tag) return this.handlers.point?.(tag.p.c);
       let best = null, bd = 30; for (const q of this.shown) { if (this.skinMode === 'on' && this.facing(q) < -.05 && !q.mk) continue; const p = this.scr(q.v), k = Math.hypot(p.x - x, p.y - y) - (q.p.c === this.sel ? -4 : 0); if (k < bd && p.z < 1) { bd = k; best = q; } }
       if (best) return this.handlers.point?.(best.p.c);
       const M = Object.values(this.parts).filter(p => p?.mesh?.visible).map(p => p.mesh); if (this.skinMode === 'on' || !M.length) return this.handlers.empty?.();
