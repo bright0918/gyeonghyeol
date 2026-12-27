@@ -4,6 +4,7 @@ import * as store from './store.js';
 import { $, $$, esc, I, toast, modal, closeModal, swallow } from './ui.js';
 import meridian from './features/meridian.js';
 import point from './features/point.js';
+import ways from './features/ways.js';
 import find from './features/find.js';
 import write from './features/write.js';
 import saam from './features/saam.js';
@@ -12,7 +13,7 @@ import timer from './features/timer.js';
 import tables from './features/tables.js';
 import quiz from './features/quiz.js';
 import settings from './features/settings.js';
-const FEATURES = [meridian, point, find, write, saam, records, timer, tables, quiz, settings];
+const FEATURES = [meridian, point, ways, find, write, saam, records, timer, tables, quiz, settings];
 
 const TABS = [['body', '몸', 'body'], ['find', '찾기', 'find'], ['saam', '사암침', 'saam'], ['rec', '기록', 'rec'], ['more', '더보기', 'more']];
 const root = document.documentElement, sheet = $('#sheet'), sb = $('#sheetBody'), page = $('#page');

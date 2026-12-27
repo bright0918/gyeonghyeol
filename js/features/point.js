@@ -1,6 +1,7 @@
 // 혈 하나의 설명 + 여러 혈 묶음(사암침·증상·내 처방) 보기
 import { esc, I, toast, $, risks } from '../ui.js';
 import * as store from '../store.js';
+import { ways } from './ways.js';
 const LN = { muscle: '#b5493f', artery: '#cf3227', vein: '#3f66b8', bone: '#a8977a', organ: '#8a5a4a', vessel: '#cf3227' };
 const layerOf = (n, l) => l === 'vessel' ? (/정맥/.test(n) ? 'vein' : 'artery') : l;
 const DEEP = { SP21: 1, GB22: 1, GB23: 1, HT1: 1 };
@@ -8,9 +9,6 @@ const LV = ['보통', '조심', '위험 높음'];
 // 맨 위 한 줄 경고(누르면 자세한 주의로 내려간다)와 자세한 주의 카드
 const headline = p => `<button class="cban v${p.lv}" data-act="care">${I('warn')}<span><b>${LV[p.lv]}</b>${esc(p.w || p.care.a.filter(x => x[2] !== '힘줄').map(x => x[1]).join(', ') || p.care.a[0][1])}</span>${I('down')}</button>`;
 const care = (app, p) => { const k = p.care, cs = app.data.cs, li = L => `<ul>${L.map(i => `<li>${esc(cs[i])}</li>`).join('')}</ul>`; return `<section class="care v${p.lv}" id="care"><h3>${I('warn')}주의할 점<em>${LV[p.lv]}</em></h3><p class="ct">${esc(k.t)}</p><h4>다치기 쉬운 곳</h4><div class="cw">${k.a.map(([g, n, c]) => `<span class="cx" data-k="${c}"><b>${esc(g)}</b>${esc(n)}</span>`).join('')}</div>${k.h.length ? `<h4>놓을 때 지킬 것</h4>${li(k.h)}` : ''}${k.s.length ? `<div class="stop"><h4>이러면 멈추고</h4>${li(k.s)}</div>` : ''}<button class="btn" data-act="page" data-p="safe">모든 분에게 먼저 확인할 것</button></section>`; };
-// 부항·뜸·사혈을 해도 되는지(자료/부항뜸사혈.txt). wp 1 = 임신부에게 셋 다 안 함, 2 = 뜸만 예외
-const WG = ['할 수 있음', '조심', '안 함'];
-const ways = (app, p) => { const x = /^(직접구|뜸 금지|뜸도 금지|사혈은|뜸을 많이|부항은 괜찮지만)/.test(p.care.x) ? '' : p.care.x; return `<section class="ways" id="ways"><h3>부항·뜸·사혈</h3>${['부항', '뜸', '사혈'].map((n, i) => { const [g, t] = p.way[i]; return `<div class="way g${g}"><b>${n}</b><em>${WG[g]}</em><p>${esc(app.data.cs[t])}</p></div>`; }).join('')}${p.wp ? `<p class="wn"><b>임신부에게는 ${p.wp === 2 ? '부항과 사혈을 하지 않아요. 뜸은 산부인과에서 확인받은 뒤에만 해요.' : '셋 다 하지 않아요.'}</b></p>` : ''}${p.wn.map(i => `<p class="wn">${esc(app.data.cs[i])}</p>`).join('')}${x ? `<p class="wn">${esc(x)}</p>` : ''}<p class="wn sub">뜸은 살에 직접 태우지 않는 간접구가 기준이에요. 피를 묽게 하는 약을 먹거나 피가 잘 안 멎는 분에게는 사혈하지 않아요.</p><button class="btn" style="width:100%;margin-top:.8rem" data-act="page" data-p="wsafe">부항·뜸·사혈 전에 확인할 것</button></section>`; };
 export const kinds = { bo: '보', sa: '사', on: '평' };
 export default {
   sheets: {
