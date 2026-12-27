@@ -5,6 +5,7 @@
    licensed under CC Attribution-Share Alike 2.1 Japan
    https://dbarchive.biosciencedbc.jp/en/bodyparts3d/
    https://creativecommons.org/licenses/by-sa/2.1/jp/
+   (배포처는 2025-02-27부터 같은 자료를 CC BY 4.0으로 안내한다. https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html)
    고친 점: 면 수를 줄이고, 피부를 다듬고, 눈꺼풀·입술·손발톱·속옷을 더하고, 색을 입혔다.
    잘못 붙은 이름표를 바로잡고, 원본에 비어 있는 목 혈관 일부와 짧은 틈을 이어 그렸으며, 한쪽만 있는 부품은 반대쪽으로 옮겨 채웠다.
    고친 파일도 같은 조건(CC BY-SA 2.1 JP)으로 쓸 수 있다.

@@ -128,7 +128,7 @@ function worker() {
 }
 function welcome() {
   if (store.get('hello')) return; store.set('hello', 1);
-  modal(`<h3>글자가 잘 보이시나요?</h3><div id="fsbox">${fsBox()}</div><p class="sub" style="margin:.6rem 0 0">나중에도 <b>가</b> 단추를 누르면 바꿀 수 있어요.</p><p style="margin:1.1rem 0 0"><b>한 손가락</b>으로 몸을 돌리고 <b>두 손가락</b>으로 키워요.<br><b>점</b>을 누르면 혈 설명이 나와요.</p>${alone || framed ? '' : '<p class="sub">‘더보기’에서 앱으로 설치하면 홈 화면에서 바로 열려요.</p>'}<div class="row"><button class="btn pri" data-close>시작하기</button></div>`);
+  modal(`<h3>글자가 잘 보이시나요?</h3><div id="fsbox">${fsBox()}</div><p class="sub" style="margin:.6rem 0 0">나중에도 <b>가</b> 단추를 누르면 바꿀 수 있어요.</p><p style="margin:1.1rem 0 0"><b>한 손가락</b>으로 몸을 돌리고 <b>두 손가락</b>으로 키워요.<br><b>점</b>을 누르면 혈 설명이 나와요.</p><p class="sub"><b>공부와 참고용이에요.</b> 진단과 치료를 대신하지 않아요. 침은 한의사만 놓아야 하니 혼자 따라 놓지 마세요.</p>${alone || framed ? '' : '<p class="sub">‘더보기’에서 앱으로 설치하면 홈 화면에서 바로 열려요.</p>'}<div class="row"><button class="btn pri" data-close>시작하기</button></div>`);
 }
 
 // ---------- 시작 ----------
