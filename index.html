@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>경혈수첩</title>
+<meta name="description" content="3D 몸에서 혈 자리를 찾고 침 놓은 기록을 남기는 수첩">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#eef2ec">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<button id="bar" data-act="page" data-p="timer" aria-label="유침 타이머 보기" hidden><i></i><span></span><small></small></button>
+<div id="stage">
+  <canvas id="view" aria-label="3D 인체. 한 손가락으로 돌리고 두 손가락으로 키웁니다"></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <header id="top"></header>
+  <div id="side"></div>
+  <div id="float"></div>
+</div>
+<section id="sheet" aria-label="혈 정보"><button id="grip" aria-label="정보창 높이 바꾸기"><i></i></button><div id="sheetBody"></div></section>
+<main id="page" hidden></main>
+<nav id="tabs" aria-label="메뉴"></nav>
+<div id="toast" role="status"></div>
+<div id="modal" hidden></div>
+<div id="boot"><b>경혈수첩</b><span id="bootMsg">여는 중…</span></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

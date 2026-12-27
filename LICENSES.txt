@@ -1,0 +1,36 @@
+경혈수첩에 들어 있는 다른 사람의 저작물
+
+1. 3D 인체 (data/skin.bin, bone.bin, muscle.bin, vessel.bin, organ.bin, tint.bin)
+   BodyParts3D, (c) The Database Center for Life Science
+   licensed under CC Attribution-Share Alike 2.1 Japan
+   https://dbarchive.biosciencedbc.jp/en/bodyparts3d/
+   https://creativecommons.org/licenses/by-sa/2.1/jp/
+   고친 점: 면 수를 줄이고, 피부를 다듬고, 눈꺼풀·입술·손발톱·속옷을 더하고, 색을 입혔다.
+   잘못 붙은 이름표를 바로잡고, 원본에 비어 있는 목 혈관 일부와 짧은 틈을 이어 그렸으며, 한쪽만 있는 부품은 반대쪽으로 옮겨 채웠다.
+   고친 파일도 같은 조건(CC BY-SA 2.1 JP)으로 쓸 수 있다.
+
+2. 눈꺼풀과 입술 모양: MakeHuman base mesh, CC0 1.0
+   http://www.makehumancommunity.org
+
+3. three.js r170 (vendor/three.module.min.js, vendor/OrbitControls.js)
+   The MIT License
+
+   Copyright (c) 2010-2024 three.js authors
+
+   Permission is hereby granted, free of charge, to any person obtaining a copy
+   of this software and associated documentation files (the "Software"), to deal
+   in the Software without restriction, including without limitation the rights
+   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+   copies of the Software, and to permit persons to whom the Software is
+   furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+   THE SOFTWARE.

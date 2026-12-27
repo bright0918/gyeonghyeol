@@ -1,0 +1,51 @@
+// 담은 혈 → 치료 기록, 내 처방
+import { esc, I, $, $$, toast, ask, modal, day, uid, risks } from '../ui.js';
+import * as store from '../store.js';
+import { kinds } from './point.js';
+const CY = { on: 'bo', bo: 'sa', sa: 'on' }; let draft = null, slot = 'draft', fq = '';   // slot: 새 기록은 'draft', 저장된 기록을 고칠 때는 'draftEdit'
+const all = () => store.get('rec', []); const names = app => [...new Set(all().map(r => r.who).filter(Boolean))];
+// 새 기록이 10개 넘게 쌓였거나, 기록이 있는데 30일 넘게 백업을 안 했으면 알린다
+const needBackup = () => { const b = store.get('lastBackup', 0), n = all().filter(r => (r.mt || r.at) > b); return n.length >= 10 || n.length > 0 && Date.now() - Math.max(b, Math.min(...n.map(r => r.mt || r.at))) > 30 * 864e5; };
+const keep = () => { store.set(slot, draft); }; const used = d => !!d && !!(d.items.length || d.memo.trim() || d.cc.trim() || d.who.trim());
+const local = t => { const d = new Date(t); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); };
+const items = (app, L, edit) => L.map((x, i) => { const p = app.P(x.c); return p ? `<li style="display:flex;align-items:center;gap:.6rem">${edit ? `<button class="k ${x.k}" style="width:2.9rem;height:2.9rem" data-act="kind" data-i="${i}" aria-label="보사 바꾸기">${kinds[x.k]}</button>` : `<span class="k ${x.k}">${kinds[x.k]}</span>`}<button class="it" data-act="open" data-c="${x.c}">${app.hj(p)}<span class="tx"><b>${esc(p.n)}</b></span>${p.lv === 2 ? I('warn', 'w') : ''}</button>${edit ? `<button class="ic" data-act="unpick" data-i="${i}" aria-label="${esc(p.n)} 빼기">${I('x')}</button>` : ''}</li>` : ''; }).join('');
+function edit(app, id) {
+  slot = id ? 'draftEdit' : 'draft'; draft = store.get(slot, null);
+  if (id) { if (draft?.id !== id) draft = structuredClone(all().find(r => r.id === id)); if (!draft) return '<p class="empty">지운 기록이에요.</p>'; }
+  else { if (!used(draft)) draft = { id: uid(), at: Date.now(), who: '', cc: '', items: [], memo: '' }; for (const x of app.tray) if (!draft.items.some(y => y.c === x.c)) draft.items.push({ ...x }); }
+  keep(); const old = !id && Date.now() - draft.at > 6 * 36e5;
+  const prev = all().filter(r => r.who && r.who === draft.who && r.id !== draft.id)[0];
+  return `<h1>${id ? '기록 고치기' : '치료 기록'}</h1>${old ? `<div class="alert hi">${I('warn')}<span>${day(draft.at)}에 쓰다 만 기록이에요. 다른 분이면 먼저 비우세요.<br><button class="btn" style="margin-top:.5rem" data-act="dropdraft">비우고 새로 쓰기</button></span></div>` : ''}
+  <label class="f">누구<input class="inp" id="r-who" list="who" value="${esc(draft.who)}" placeholder="이름이나 별명" autocomplete="off"><datalist id="who">${names(app).map(n => `<option value="${esc(n)}">`).join('')}</datalist></label>
+  <div id="prev">${prev ? prevBox(prev) : ''}</div>
+  <label class="f">증상<input class="inp" id="r-cc" value="${esc(draft.cc)}" placeholder="예: 오른쪽 어깨 통증" autocomplete="off"></label>
+  <h2>놓은 혈 ${draft.items.length}</h2>${draft.items.length ? `<div class="card"><ul class="list">${items(app, draft.items, true)}</ul></div><p class="sub">왼쪽 네모를 누르면 평 → 보 → 사로 바뀌어요.</p>` : '<p class="sub">혈 설명에서 ‘담기’를 누르면 여기에 들어와요.</p>'}
+  ${risks(app, draft.items.map(x => x.c))}
+  <div class="row"><button class="btn" data-act="tab" data-t="find">${I('plus')}혈 더 찾기</button><button class="btn" data-act="saveset" ${draft.items.length ? '' : 'disabled'}>내 처방으로 저장</button></div>
+  <label class="f" style="margin-top:1.2rem">메모<textarea class="inp" id="r-memo" placeholder="반응, 유침 시간, 다음에 볼 것">${esc(draft.memo)}</textarea></label>
+  <label class="f">날짜<input class="inp" id="r-at" type="datetime-local" value="${local(draft.at)}"></label>
+  <div class="row"><button class="btn" data-act="page" data-p="timer">${I('timer')}유침 타이머</button><button class="btn pri" data-act="saverec">${I('save')}기록 저장</button></div>
+  <div class="row"><button class="btn dan" data-act="dropdraft">${id ? '고치기 그만두기' : '비우기'}</button></div>`;
+}
+const prevBox = r => `<div class="card pad" style="margin-top:-.3rem"><b>지난번 ${day(r.at)}</b><div class="sub">${esc(r.cc)}${r.memo ? ' · ' + esc(r.memo) : ''}</div><div>${r.items.map(x => app.P(x.c)?.d).filter(Boolean).join(' · ')}</div><button class="btn" style="margin-top:.6rem;width:100%" data-act="loadprev" data-id="${r.id}">지난번 혈 그대로 넣기</button></div>`;
+const listHtml = app => { const R = all().filter(r => !fq || (r.who + r.cc + r.memo + r.items.map(x => app.P(x.c)?.n).join(' ')).includes(fq)); return R.length ? R.map(r => `<button class="card pad" style="display:block;width:100%;text-align:left" data-act="page" data-p="recview" data-a="${r.id}"><b style="font-size:1.1rem">${esc(r.who || '이름 없음')}</b> <span class="sub">${day(r.at)}</span><div>${esc(r.cc)}</div><div class="sub">${r.items.map(x => app.P(x.c)?.d + (x.k === 'on' ? '' : `(${kinds[x.k]})`)).join(' · ')}</div></button>`).join('') : `<p class="empty">${fq ? '맞는 기록이 없어요.' : '아직 기록이 없어요.<br>몸에서 혈을 ‘담기’ 한 뒤 저장하면 여기에 쌓여요.'}</p>`; };
+export default {
+  hooks: {},
+  pages: {
+    rec: { tab: 'rec', html: app => `<h1>기록</h1>${window.top !== window ? `<div class="alert hi" style="margin:0 auto 1rem">${I('warn')}<span>지금은 미리보기 화면이라 <b>기록이 남지 않을 수 있어요.</b> 진짜 기록은 폰에 설치한 앱에 써 주세요.</span></div>` : ''}${needBackup() ? `<button class="alert" style="width:100%;text-align:left;margin:0 auto 1rem" data-act="page" data-p="settings">${I('save')}<span>백업한 지 오래됐어요. 누르면 백업 화면으로 가요.</span></button>` : ''}<button class="btn pri" style="width:100%;margin-bottom:1rem" data-act="page" data-p="recedit">${I('plus')}${app.tray.length ? `담은 혈 ${app.tray.length}개로 기록 쓰기` : '새 기록 쓰기'}</button>${all().length > 3 ? `<input class="inp" id="fq" type="search" placeholder="이름, 증상, 혈로 찾기" value="${esc(fq)}" style="margin-bottom:1rem">` : ''}<div id="recs">${listHtml(app)}</div>${all().length ? '<p class="sub">기록은 이 폰 안에만 있어요. 실명보다 별명을 권해요. 진료기록부를 대신하지 않아요.</p>' : ''}`, after(app, el) { $('#fq', el)?.addEventListener('input', e => { fq = e.target.value.trim(); $('#recs', el).innerHTML = listHtml(app); }); } },
+    recedit: { tab: 'rec', html: edit, after(app, el, id) { if (!$('#r-who', el)) return; for (const k of ['who', 'cc', 'memo']) $('#r-' + k, el).addEventListener('input', e => { draft[k] = e.target.value; keep(); if (k === 'who') { const p = all().find(r => r.who && r.who === draft.who.trim() && r.id !== draft.id); $('#prev', el).innerHTML = p ? prevBox(p) : ''; } }); $('#r-at', el).addEventListener('change', e => { const t = new Date(e.target.value).getTime(); if (t) { draft.at = t; keep(); } }); } },
+    recview: { tab: 'rec', html(app, id) { const r = all().find(x => x.id === id); if (!r) return '<p class="empty">지운 기록이에요.</p>'; return `<h1>${esc(r.who || '이름 없음')}</h1><p class="sub">${day(r.at)}</p><p style="font-size:1.1rem">${esc(r.cc)}</p><div class="card"><ul class="list">${items(app, r.items)}</ul></div>${r.memo ? `<h2>메모</h2><div class="card pad" style="white-space:pre-wrap">${esc(r.memo)}</div>` : ''}<div class="row"><button class="btn pri" data-act="recbody" data-id="${id}">몸에서 보기</button><button class="btn" data-act="page" data-p="recedit" data-a="${id}">고치기</button></div><div class="row"><button class="btn" data-act="recagain" data-id="${id}">같은 혈로 새 기록</button><button class="btn dan" data-act="recdel" data-id="${id}">지우기</button></div>`; } }
+  },
+  actions: {
+    tray: (e, app) => app.page('recedit'),
+    kind: (e, app) => { const x = draft.items[+e.dataset.i]; x.k = CY[x.k]; if (slot === 'draft') { const t = app.tray.find(y => y.c === x.c); if (t) t.k = x.k; store.set('tray', app.tray); } keep(); app.refresh(); },
+    unpick: (e, app) => { const x = draft.items.splice(+e.dataset.i, 1)[0]; if (slot === 'draft') app.drop(x.c); keep(); app.refresh(); },
+    loadprev: (e, app) => { const r = all().find(x => x.id === e.dataset.id); for (const x of r.items) if (!draft.items.some(y => y.c === x.c)) draft.items.push({ ...x }); if (!draft.cc) draft.cc = r.cc; keep(); app.refresh(); },
+    saverec: async (e, app) => { if (!draft.items.length && !draft.memo.trim() && !draft.cc.trim()) return toast('혈이나 증상을 먼저 넣어 주세요'); const r = { id: draft.id, at: draft.at, who: draft.who.trim(), cc: draft.cc.trim(), items: draft.items, memo: draft.memo.trim(), mt: Date.now() }; const ok = store.set('rec', [r, ...all().filter(x => x.id !== r.id)].sort((a, b) => b.at - a.at)); if (!ok) return toast('저장 공간이 모자라요. 백업한 뒤 오래된 기록을 지워 주세요'); if (slot === 'draft') app.clearTray(); draft = null; store.set(slot, null); navigator.storage?.persist?.(); toast(`저장했어요. 모두 ${all().length}개`); app.nav({ tab: 'rec', page: 'rec' }, true); },
+    dropdraft: async (e, app) => { if (draft.items.length + draft.memo.length + draft.cc.length && !await ask('쓰던 내용을 비울까요?', '비우기', true)) return; const fresh = e.closest('.alert'); if (slot === 'draft') app.clearTray(); draft = null; store.set(slot, null); if (fresh) return app.refresh(); app.nav({ tab: 'rec', page: 'rec' }, true); },
+    saveset: (e, app) => { modal(`<h3>내 처방으로 저장</h3><label class="f">처방 이름<input class="inp" id="sn" value="${esc(draft.cc)}" placeholder="예: 어깨 기본방"></label><label class="f">메모<textarea class="inp" id="sm"></textarea></label><div class="row"><button class="btn" data-close>취소</button><button class="btn pri" data-ok>저장</button></div>`, (ev, close) => { if (!ev.target.closest('[data-ok]')) return; const t = $('#sn').value.trim(); if (!t) return $('#sn').focus(); store.set('sets', [{ id: uid(), t, memo: $('#sm').value.trim(), items: draft.items.map(x => ({ ...x })), mt: Date.now() }, ...store.get('sets', [])]); close(); toast('‘찾기’ 맨 위에 넣었어요'); }); $('#sn').focus(); },
+    recbody: (e, app) => { const r = all().find(x => x.id === e.dataset.id); app.showSet({ t: r.cc || r.who || '치료 기록', d: `${r.who} ${day(r.at)}`, items: r.items, memo: r.memo }); },
+    recagain: async (e, app) => { const id = e.dataset.id; if (used(store.get('draft', null)) && !await ask('쓰던 새 기록이 있어요. 지우고 시작할까요?', '지우고 시작', true)) return; const r = all().find(x => x.id === id); app.clearTray(); slot = 'draft'; draft = { id: uid(), at: Date.now(), who: r.who, cc: r.cc, items: r.items.map(x => ({ ...x })), memo: '' }; keep(); app.page('recedit'); },
+    recdel: async (e, app) => { const id = e.dataset.id; if (!await ask('이 기록을 지울까요? 되돌릴 수 없어요.', '지우기', true)) return; store.set('rec', all().filter(x => x.id !== id)); toast('지웠어요'); app.nav({ tab: 'rec', page: 'rec' }, true); }
+  }
+};
